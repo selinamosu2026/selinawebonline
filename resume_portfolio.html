@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的数字名片与作品集</title>
+    <style>
+        :root {
+            --primary: #2d3436;
+            --secondary: #0984e3;
+            --bg-color: #f5f6fa;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            padding-bottom: 50px;
+        }
+
+        /* === 头部名片区 === */
+        .profile-header {
+            background-color: var(--card-bg);
+            padding: 40px 20px 30px;
+            text-align: center;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            background-color: #dfe6e9; /* 占位色 */
+        }
+
+        .name {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .slogan {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-tag {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background-color: #f1f2f6;
+            color: var(--text-sub);
+        }
+
+        /* === 导航 Tabs === */
+        .tabs {
+            display: flex;
+            background: var(--card-bg);
+            margin: 0 15px 20px;
+            border-radius: var(--border-radius);
+            padding: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-sub);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-item.active {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        /* === 内容展示区 === */
+        .content-section {
+            display: none;
+            padding: 0 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 文章卡片 */
+        .article-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            cursor: pointer;
+        }
+
+        .article-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .article-desc {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #b2bec3;
+        }
+
+        .view-count {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* 摄影画廊 */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .photo-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 4/5;
+            background-color: #dfe6e9;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 视频卡片 */
+        .video-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #000;
+        }
+        
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+        }
+
+        .video-info {
+            padding: 15px;
+        }
+
+        .video-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* 模态框 (文章详情模拟) */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            transform: translateX(0);
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f2f6;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+        }
+
+        .back-btn {
+            font-size: 16px;
+            color: var(--secondary);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .modal-content {
+            padding: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 头部信息 -->
+    <div class="profile-header">
+        <div class="edit-btn-wrapper" style="text-align: right; margin-bottom: -20px; position: relative; z-index: 10;">
+            <span onclick="openEditProfileModal()" style="font-size: 12px; color: var(--secondary); cursor: pointer; padding: 4px 8px; background: #f1f2f6; border-radius: 12px;">✏️ 编辑资料</span>
+        </div>
+        <!-- 替换为真实头像链接 -->
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="头像" class="avatar" id="profile-avatar">
+        <div class="name" id="profile-name">张三 (Alex)</div>
+        <div class="slogan" id="profile-slogan">“持续探索世界的独立开发者 & 内容创作者”</div>
+        <div class="social-links" id="profile-social">
+            <a href="#" class="social-tag" target="_blank" style="text-decoration: none;">✉️ 邮箱联系</a>
+            <a href="#" class="social-tag" target="_blank" style="text-decoration: none;">🐙 GitHub</a>
+            <a href="#" class="social-tag" target="_blank" style="text-decoration: none;">📷 站酷</a>
+        </div>
+    </div>
+
+    <!-- 导航栏 -->
+    <div class="tabs">
+        <div class="tab-item active" onclick="switchTab('articles', this)">文章</div>
+        <div class="tab-item" onclick="switchTab('gallery', this)">摄影</div>
+        <div class="tab-item" onclick="switchTab('videos', this)">视频</div>
+    </div>
+
+    <!-- 文章列表区 -->
+    <div id="tab-articles" class="content-section active">
+        <!-- 文章1 -->
+        <div class="article-card" onclick="openArticle('article1')">
+            <div class="article-title">2024年独立开发者的生存指南</div>
+            <div class="article-desc">记录了我从大厂离职后，做独立开发这一年踩过的坑与经验总结。探讨了产品定位、增长策略以及心态建设...</div>
+            <div class="meta-info">
+                <span>2024-03-15</span>
+                <span class="view-count" id="view-article1">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span class="count-num">1234</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- 文章2 -->
+        <div class="article-card" onclick="openArticle('article2')">
+            <div class="article-title">深入理解 JavaScript 闭包与内存泄漏</div>
+            <div class="article-desc">这是一篇技术向的硬核文章，图文并茂地带你彻底搞懂闭包的底层原理，以及如何在实际项目中避免内存泄漏问题。</div>
+            <div class="meta-info">
+                <span>2024-02-28</span>
+                <span class="view-count" id="view-article2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span class="count-num">856</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 摄影作品区 -->
+    <div id="tab-gallery" class="content-section">
+        <div class="gallery-grid">
+            <!-- 替换为真实图片链接 -->
+            <div class="photo-item"><img src="https://images.unsplash.com/photo-1682687220742-aba13b6e50ba?w=500&q=80" alt="摄影作品"></div>
+            <div class="photo-item"><img src="https://images.unsplash.com/photo-1682687982501-1e5898cb8f4b?w=500&q=80" alt="摄影作品"></div>
+            <div class="photo-item"><img src="https://images.unsplash.com/photo-1682687221038-404cb8830901?w=500&q=80" alt="摄影作品"></div>
+            <div class="photo-item"><img src="https://images.unsplash.com/photo-1682687982185-531d09ec56fc?w=500&q=80" alt="摄影作品"></div>
+        </div>
+    </div>
+
+    <!-- 视频作品区 -->
+    <div id="tab-videos" class="content-section">
+        <div class="video-card">
+            <div class="video-wrapper">
+                <!-- 替换为真实视频链接，或内嵌B站/YouTube的iframe -->
+                <video controls onplay="recordVideoPlay('video1')">
+                    <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+                    您的浏览器不支持视频播放。
+                </video>
+            </div>
+            <div class="video-info">
+                <div class="video-title">新疆川西自驾游 Vlog - 寻找最美的雪山</div>
+                <div class="meta-info">
+                    <span>2023-10-01</span>
+                    <span class="view-count" id="view-video1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span class="count-num">4,521</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 文章详情模态框 -->
+<div class="modal" id="articleModal">
+    <div class="modal-header">
+        <div class="back-btn" onclick="closeArticle()">← 返回</div>
+        <div style="font-weight: bold; font-size: 16px;">文章详情</div>
+    </div>
+    <div class="modal-content" id="articleContent">
+        <!-- 动态注入内容 -->
+    </div>
+</div>
+
+<!-- 编辑个人资料模态框 -->
+<div class="modal" id="editProfileModal" style="z-index: 200;">
+    <div class="modal-header">
+        <div class="back-btn" onclick="closeEditProfileModal()">← 返回</div>
+        <div style="font-weight: bold; font-size: 16px;">编辑个人名片</div>
+    </div>
+    <div class="modal-content">
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold;">头像链接 (URL)</label>
+            <input type="text" id="edit-avatar" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="输入图片网络链接">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold;">姓名</label>
+            <input type="text" id="edit-name" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="输入您的姓名">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold;">一句话简介 (Slogan)</label>
+            <input type="text" id="edit-slogan" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="输入您的简介">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold;">社交链接 1 (如：邮箱/微信)</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="edit-social-name-1" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="显示名称 (如: ✉️ 邮箱)">
+                <input type="text" id="edit-social-link-1" style="flex: 2; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="跳转链接 (如: mailto:xxx@xx.com)">
+            </div>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold;">社交链接 2</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="edit-social-name-2" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="显示名称">
+                <input type="text" id="edit-social-link-2" style="flex: 2; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="跳转链接">
+            </div>
+        </div>
+        <div style="margin-bottom: 25px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold;">社交链接 3</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="edit-social-name-3" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="显示名称">
+                <input type="text" id="edit-social-link-3" style="flex: 2; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" placeholder="跳转链接">
+            </div>
+        </div>
+        <button onclick="saveProfileData()" style="width: 100%; padding: 12px; background-color: var(--secondary); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;">保存并应用</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 0. 个人资料编辑与持久化 (LocalStorage)
+    // ==========================================
+    
+    // 默认个人信息
+    const defaultProfile = {
+        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
+        name: "张三 (Alex)",
+        slogan: "“持续探索世界的独立开发者 & 内容创作者”",
+        socials: [
+            { name: "✉️ 邮箱联系", link: "mailto:example@email.com" },
+            { name: "🐙 GitHub", link: "https://github.com" },
+            { name: "📷 站酷", link: "https://zcool.com.cn" }
+        ]
+    };
+
+    // 页面加载时初始化名片信息
+    function initProfile() {
+        const savedData = localStorage.getItem('myProfileData');
+        const profileData = savedData ? JSON.parse(savedData) : defaultProfile;
+        
+        // 渲染到页面
+        document.getElementById('profile-avatar').src = profileData.avatar || defaultProfile.avatar;
+        document.getElementById('profile-name').textContent = profileData.name || '未命名';
+        document.getElementById('profile-slogan').textContent = profileData.slogan || '';
+        
+        // 渲染社交链接
+        const socialContainer = document.getElementById('profile-social');
+        socialContainer.innerHTML = '';
+        profileData.socials.forEach(social => {
+            if (social.name && social.link) {
+                const a = document.createElement('a');
+                a.href = social.link;
+                a.className = 'social-tag';
+                a.target = '_blank';
+                a.style.textDecoration = 'none';
+                a.textContent = social.name;
+                socialContainer.appendChild(a);
+            }
+        });
+    }
+
+    // 打开编辑模态框并回显数据
+    function openEditProfileModal() {
+        const savedData = localStorage.getItem('myProfileData');
+        const profileData = savedData ? JSON.parse(savedData) : defaultProfile;
+        
+        document.getElementById('edit-avatar').value = profileData.avatar;
+        document.getElementById('edit-name').value = profileData.name;
+        document.getElementById('edit-slogan').value = profileData.slogan;
+        
+        for(let i=0; i<3; i++) {
+            const social = profileData.socials[i] || {name: '', link: ''};
+            document.getElementById(`edit-social-name-${i+1}`).value = social.name;
+            document.getElementById(`edit-social-link-${i+1}`).value = social.link;
+        }
+        
+        document.getElementById('editProfileModal').classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭编辑模态框
+    function closeEditProfileModal() {
+        document.getElementById('editProfileModal').classList.remove('show');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 保存编辑的数据到 LocalStorage
+    function saveProfileData() {
+        const newData = {
+            avatar: document.getElementById('edit-avatar').value.trim() || defaultProfile.avatar,
+            name: document.getElementById('edit-name').value.trim(),
+            slogan: document.getElementById('edit-slogan').value.trim(),
+            socials: []
+        };
+
+        for(let i=1; i<=3; i++) {
+            const name = document.getElementById(`edit-social-name-${i}`).value.trim();
+            const link = document.getElementById(`edit-social-link-${i}`).value.trim();
+            if(name) {
+                newData.socials.push({ name, link: link || '#' });
+            }
+        }
+
+        localStorage.setItem('myProfileData', JSON.stringify(newData));
+        initProfile();
+        closeEditProfileModal();
+        
+        // 简单提示
+        const btn = document.querySelector('#editProfileModal button');
+        const oldText = btn.textContent;
+        btn.textContent = '保存成功！';
+        setTimeout(() => btn.textContent = oldText, 1500);
+    }
+
+    // 页面加载完成后执行初始化
+    window.addEventListener('DOMContentLoaded', initProfile);
+
+
+    // 1. Tab 切换逻辑
+    function switchTab(tabId, element) {
+        // 隐藏所有内容区
+        document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+        // 取消所有 tab 高亮
+        document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+        
+        // 显示目标内容区，并高亮当前 tab
+        document.getElementById('tab-' + tabId).classList.add('active');
+        element.classList.add('active');
+    }
+
+    // ==========================================
+    // 2. 模拟真实数据库的“阅读/播放次数”逻辑
+    // 在真实项目中，这里会发送 Fetch/Ajax 请求到云开发数据库
+    // ==========================================
+
+    // 模拟的数据库初始数据
+    let mockDatabase = {
+        'article1': 1234,
+        'article2': 856,
+        'video1': 4521
+    };
+
+    // 记录文章阅读
+    function openArticle(articleId) {
+        // 1. 模拟数据库阅读数 +1
+        mockDatabase[articleId] += 1;
+        
+        // 2. 更新页面上的数字展示
+        const countSpan = document.querySelector(`#view-${articleId} .count-num`);
+        if(countSpan) {
+            countSpan.textContent = mockDatabase[articleId].toLocaleString();
+        }
+
+        // 3. 打开详情页并注入内容 (简单模拟)
+        const modal = document.getElementById('articleModal');
+        const content = document.getElementById('articleContent');
+        content.innerHTML = `
+            <h2>${articleId === 'article1' ? '2024年独立开发者的生存指南' : '深入理解 JavaScript'}</h2>
+            <p style="color: #888; margin: 10px 0; font-size: 13px;">阅读量: ${mockDatabase[articleId]}</p>
+            <p style="margin-top: 20px; line-height: 1.8;">这里是正文内容的模拟展示。在真实项目中，您可以从后端数据库拉取 HTML 或 Markdown 格式的文章正文渲染在这里...</p>
+        `;
+        modal.classList.add('show');
+        
+        // （可选）禁止背景滚动
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭文章详情
+    function closeArticle() {
+        document.getElementById('articleModal').classList.remove('show');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 记录视频播放
+    // 利用 video 标签的 onplay 事件触发
+    let playedVideos = new Set(); // 简单防刷：页面生命周期内同一个视频只加一次播放量
+    
+    function recordVideoPlay(videoId) {
+        if (playedVideos.has(videoId)) return; // 已经记录过则跳过
+        
+        playedVideos.add(videoId);
+        
+        // 模拟数据库播放数 +1
+        mockDatabase[videoId] += 1;
+        
+        // 更新页面上的数字展示
+        const countSpan = document.querySelector(`#view-${videoId} .count-num`);
+        if(countSpan) {
+            countSpan.textContent = mockDatabase[videoId].toLocaleString();
+        }
+        
+        console.log(`已向后端发送请求: 视频 ${videoId} 播放量 +1`);
+    }
+
+</script>
+
+</body>
+</html>
