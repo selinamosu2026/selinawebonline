@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台词拼接生成工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+        }
+
+        /* 自定义文件上传按钮 */
+        .file-upload-wrapper {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            border: 2px dashed #d9d9d9;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            background-color: #fafafa;
+            overflow: hidden;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: #1890ff;
+        }
+
+        .file-upload-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .file-upload-text {
+            color: #888;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        #imagePreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #40a9ff;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background-color: #52c41a;
+            margin-top: 15px;
+        }
+
+        .btn-success:hover {
+            background-color: #73d13d;
+        }
+
+        /* 结果展示区（初始隐藏） */
+        .result-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            display: none;
+        }
+
+        .result-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .result-image-container {
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            background-color: #000;
+        }
+
+        #resultImage {
+            width: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h2>台词拼接生成工具</h2>
+            <p>上传截图，输入多行台词，一键生成电影字幕拼接图</p>
+        </div>
+
+        <div class="form-group">
+            <label>1. 上传图片底图</label>
+            <div class="file-upload-wrapper">
+                <input type="file" id="imageInput" class="file-upload-input" accept="image/*">
+                <div class="file-upload-text" id="uploadPlaceholder">
+                    <svg style="width:24px;height:24px;margin:0 auto;display:block;fill:#999" viewBox="0 0 24 24">
+                        <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
+                    </svg>
+                    点击或拖拽上传截图
+                </div>
+                <img id="imagePreview" alt="图片预览">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="textInput">2. 输入字幕文本（每行代表一帧字幕）</label>
+            <textarea id="textInput" placeholder="第一句台词&#10;第二句台词&#10;第三句台词..."></textarea>
+        </div>
+
+        <button id="generateBtn" class="btn">生成拼接图</button>
+
+        <div class="result-section" id="resultSection">
+            <h3>生成结果（长按或右键可保存）</h3>
+            <div class="result-image-container">
+                <img id="resultImage" alt="生成的拼接图">
+            </div>
+            <button id="downloadBtn" class="btn btn-success">下载图片</button>
+        </div>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const generateBtn = document.getElementById('generateBtn');
+        const textInput = document.getElementById('textInput');
+        const resultSection = document.getElementById('resultSection');
+        const resultImage = document.getElementById('resultImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let currentImageObj = null;
+
+        // 处理图片上传预览并加载 Image 对象
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    // 显示预览
+                    imagePreview.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                    uploadPlaceholder.style.display = 'none';
+
+                    // 预加载为 Image 对象供 Canvas 绘制使用
+                    const img = new Image();
+                    img.onload = function() {
+                        currentImageObj = img;
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                currentImageObj = null;
+                imagePreview.style.display = 'none';
+                uploadPlaceholder.style.display = 'block';
+            }
+        });
+
+        // 生成图片的核心逻辑
+        generateBtn.addEventListener('click', function() {
+            if (!currentImageObj) {
+                alert('请先上传一张图片！');
+                return;
+            }
+
+            const textValue = textInput.value;
+            // 获取非空行
+            const lines = textValue.split('\n').map(l => l.trim()).filter(l => l !== '');
+            
+            if (lines.length === 0) {
+                alert('请输入至少一行字幕文本！');
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            const imgW = currentImageObj.width;
+            const imgH = currentImageObj.height;
+
+            // 动态计算字幕区域高度和字体大小 (根据图片宽度自适应)
+            let fontSize = Math.max(16, Math.floor(imgW * 0.04)); // 字体大小设为宽度的4%左右
+            let subHeight = Math.floor(fontSize * 2.5); // 字幕裁剪区域高度为字体的2.5倍
+
+            // 如果图片比较矮，限制字幕区域高度不超过图片高度的30%
+            if (subHeight > imgH * 0.3) {
+                subHeight = Math.floor(imgH * 0.3);
+                fontSize = Math.floor(subHeight / 2.5);
+            }
+
+            // 计算最终 Canvas 的高度
+            // 完整图片 + (额外行数 * 字幕区域高度)
+            canvas.width = imgW;
+            canvas.height = imgH + (lines.length - 1) * subHeight;
+
+            // 1. 绘制第一帧（完整原始图片）
+            ctx.drawImage(currentImageObj, 0, 0);
+
+            // 设置文字样式
+            ctx.font = `${fontSize}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = Math.max(2, Math.floor(fontSize / 8)); // 描边粗细
+            ctx.lineJoin = 'round'; // 描边圆角
+
+            // 封装绘制文字的方法（带黑边，防止浅色背景看不清）
+            const drawSubtitleText = (text, yCenter) => {
+                ctx.strokeText(text, imgW / 2, yCenter);
+                ctx.fillText(text, imgW / 2, yCenter);
+            };
+
+            // 2. 绘制第一行的字幕（在完整图片的底部）
+            drawSubtitleText(lines[0], imgH - subHeight / 2);
+
+            // 3. 绘制后续帧（截取原图底部区域并叠加字幕）
+            for (let i = 1; i < lines.length; i++) {
+                // 计算当前这块区域要绘制到 Canvas 的 Y 坐标
+                const targetY = imgH + (i - 1) * subHeight;
+                
+                // 从原图裁剪底部字幕区域并绘制
+                // drawImage(image, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight)
+                ctx.drawImage(
+                    currentImageObj, 
+                    0, imgH - subHeight, imgW, subHeight, // 裁剪原图底部
+                    0, targetY, imgW, subHeight           // 绘制到目标位置
+                );
+                
+                // 绘制当前行的字幕
+                drawSubtitleText(lines[i], targetY + subHeight / 2);
+            }
+
+            // 输出为 Base64 并展示
+            const finalImageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            resultImage.src = finalImageDataUrl;
+            resultSection.style.display = 'block';
+
+            // 平滑滚动到结果区域
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+
+            // 绑定下载按钮
+            downloadBtn.onclick = () => {
+                const a = document.createElement('a');
+                a.href = finalImageDataUrl;
+                a.download = `subtitle-stitch-${Date.now()}.jpg`;
+                a.click();
+            };
+        });
+    </script>
+</body>
+</html>

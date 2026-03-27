@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>心动攻略 - 朋友圈恋爱辅助</title>
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --primary-light: #ff758f;
+            --bg-color: #fff0f3;
+            --text-main: #2b2b2b;
+            --text-sub: #8d99ae;
+            --white: #ffffff;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: var(--white);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.1);
+        }
+
+        /* 页面切换控制 */
+        .page {
+            display: none;
+            padding: 30px 20px;
+            min-height: 100vh;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 通用按钮 */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        .btn:disabled {
+            background: #e0e0e0;
+            box-shadow: none;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .btn:active:not(:disabled) {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        /* === 首页样式 === */
+        .home-page {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: var(--text-sub);
+            margin-bottom: 50px;
+            padding: 0 20px;
+        }
+
+        .privacy-tip {
+            font-size: 12px;
+            color: #b0b0b0;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        /* === 上传页样式 === */
+        .upload-header {
+            margin-bottom: 20px;
+        }
+
+        .upload-header h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .upload-header p {
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .upload-item, .upload-btn-wrapper {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .upload-btn-wrapper {
+            background-color: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-sub);
+        }
+
+        .upload-btn-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-btn-wrapper .plus {
+            font-size: 30px;
+            font-weight: 300;
+            margin-bottom: 5px;
+            color: #adb5bd;
+        }
+
+        .upload-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .counter-tip {
+            text-align: center;
+            font-size: 14px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* === 加载页样式 === */
+        .loading-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .radar-box {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-light);
+            position: relative;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .radar-box::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 50%;
+            background: linear-gradient(45deg, rgba(255,77,109,0) 0%, rgba(255,77,109,0.5) 100%);
+            transform-origin: 0 0;
+            animation: radar 2s linear infinite;
+        }
+
+        @keyframes radar {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .loading-subtext {
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        /* === 结果页样式 === */
+        .result-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .result-header h2 {
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 77, 109, 0.1);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 1px solid #ffeeee;
+            padding-bottom: 10px;
+        }
+
+        .card-title span {
+            margin-right: 8px;
+        }
+
+        .card-content {
+            font-size: 15px;
+            color: #444;
+            line-height: 1.8;
+        }
+
+        .card-content ul {
+            padding-left: 20px;
+        }
+        
+        .card-content li {
+            margin-bottom: 8px;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: var(--bg-color);
+            color: var(--primary-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .warning-card .card-title { color: #ff9f1c; }
+        .warning-card { border-color: #fff3e0; background-color: #fffcf8; }
+        
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- 1. 首页 -->
+    <div id="page-home" class="page active home-page">
+        <div class="logo-icon">💖</div>
+        <h1 class="title">心动攻略</h1>
+        <p class="subtitle">上传Ta的朋友圈截图<br>AI心理学专家为你生成专属追求策略</p>
+        <button class="btn" onclick="switchPage('page-upload')">开始分析</button>
+        <div class="privacy-tip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            隐私保护：图片阅后即焚，绝不保存
+        </div>
+    </div>
+
+    <!-- 2. 上传页 -->
+    <div id="page-upload" class="page">
+        <div class="upload-header">
+            <h2>上传朋友圈截图</h2>
+            <p>请至少上传 5 张对方的朋友圈截图（含文字和图片内容更佳），信息越多分析越准哦。</p>
+        </div>
+        
+        <div class="upload-grid" id="uploadGrid">
+            <!-- 动态生成的图片预览 -->
+            <div class="upload-btn-wrapper" id="uploadBtnWrapper">
+                <div class="plus">+</div>
+                <div style="font-size: 12px;">上传图片</div>
+                <input type="file" id="fileInput" multiple accept="image/*">
+            </div>
+        </div>
+
+        <div class="counter-tip" id="counterTip">已上传 0 张，还需 5 张</div>
+        <button class="btn" id="generateBtn" disabled onclick="startAnalysis()">生成专属攻略</button>
+        <div style="text-align: center; margin-top: 15px;">
+            <a href="javascript:void(0)" onclick="switchPage('page-home')" style="color: var(--text-sub); font-size: 14px; text-decoration: none;">返回首页</a>
+        </div>
+    </div>
+
+    <!-- 3. 加载页 -->
+    <div id="page-loading" class="page loading-page">
+        <div class="radar-box"></div>
+        <div class="loading-text" id="loadingText">正在提取朋友圈信息...</div>
+        <div class="loading-subtext">AI心理专家正在深度思考中，请稍候</div>
+    </div>
+
+    <!-- 4. 结果页 -->
+    <div id="page-result" class="page">
+        <div class="result-header">
+            <h2>✨ Ta的专属心动攻略 ✨</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span>👤</span> 性格画像</div>
+            <div class="card-content">
+                <p>根据朋友圈内容推测，Ta是一个<strong>热爱生活、略带文艺气息的 e 人</strong>。喜欢记录日常碎片，对世界保持着强烈的好奇心。</p>
+                <div class="tag-list">
+                    <span class="tag">阳光开朗</span>
+                    <span class="tag">吃货属性</span>
+                    <span class="tag">重度猫奴</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span>💬</span> 破冰与聊天话题</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>宠物切入：</strong>“刚才看你朋友圈发的猫咪好可爱呀，是什么品种的？我最近也想养一只呢。”</li>
+                    <li><strong>美食切入：</strong>“你上周末去的那家日料店看起来很不错，味道正宗吗？求避雷或推荐~”</li>
+                    <li><strong>风景切入：</strong>“你拍的晚霞好美！这是在哪儿拍的呀，构图太有感觉了。”</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span>☕</span> 约会场景建议</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>猫咖/宠物互动展：</strong>既然Ta喜欢小动物，第一次约会在猫咖能极大缓解尴尬，有很多共同话题。</li>
+                    <li><strong>特色网红餐厅：</strong>Ta经常打卡美食，你可以提前做功课，带Ta去一家评价高且出片的餐厅。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card warning-card">
+            <div class="card-title"><span>⚠️</span> 追求避坑指南</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>不要过于油腻：</strong>Ta的朋友圈文案比较清新自然，切忌使用过度油腻的土味情话。</li>
+                    <li><strong>控制聊天频率：</strong>Ta可能也有自己的独立空间，不要夺命连环问，保持适当的神秘感和距离感。</li>
+                </ul>
+            </div>
+        </div>
+
+        <button class="btn" onclick="switchPage('page-upload'); resetApp();">重新测试</button>
+    </div>
+
+</div>
+
+<script>
+    // 状态管理
+    let uploadedFiles = [];
+    const minFilesRequired = 5;
+
+    // 页面切换逻辑
+    function switchPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => {
+            page.classList.remove('active');
+        });
+        document.getElementById(pageId).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    // 图片上传处理
+    const fileInput = document.getElementById('fileInput');
+    const uploadGrid = document.getElementById('uploadGrid');
+    const uploadBtnWrapper = document.getElementById('uploadBtnWrapper');
+    const generateBtn = document.getElementById('generateBtn');
+    const counterTip = document.getElementById('counterTip');
+
+    fileInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        
+        files.forEach(file => {
+            if (!file.type.startsWith('image/')) return;
+            
+            // 为文件生成唯一的预览 URL
+            const previewUrl = URL.createObjectURL(file);
+            uploadedFiles.push({ file, previewUrl });
+        });
+
+        renderUploadGrid();
+        // 清空 input value，允许重复上传同一张图
+        fileInput.value = ''; 
+    });
+
+    function renderUploadGrid() {
+        // 移除已有的预览项
+        document.querySelectorAll('.upload-item').forEach(el => el.remove());
+
+        // 重新渲染
+        uploadedFiles.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'upload-item';
+            div.innerHTML = `
+                <img src="${item.previewUrl}" alt="preview">
+                <div class="delete-btn" onclick="removeImage(${index})">✕</div>
+            `;
+            uploadGrid.insertBefore(div, uploadBtnWrapper);
+        });
+
+        updateUploadStatus();
+    }
+
+    function removeImage(index) {
+        // 释放 URL 内存
+        URL.revokeObjectURL(uploadedFiles[index].previewUrl);
+        uploadedFiles.splice(index, 1);
+        renderUploadGrid();
+    }
+
+    function updateUploadStatus() {
+        const count = uploadedFiles.length;
+        if (count >= minFilesRequired) {
+            counterTip.style.color = '#52c41a';
+            counterTip.textContent = `已上传 ${count} 张图片，可以开始分析啦！`;
+            generateBtn.disabled = false;
+        } else {
+            counterTip.style.color = 'var(--primary-color)';
+            counterTip.textContent = `已上传 ${count} 张，还需 ${minFilesRequired - count} 张`;
+            generateBtn.disabled = true;
+        }
+    }
+
+    // 模拟分析过程
+    function startAnalysis() {
+        switchPage('page-loading');
+        
+        const loadingText = document.getElementById('loadingText');
+        
+        // 模拟大模型思考过程的状态变更
+        setTimeout(() => { loadingText.textContent = "正在调用视觉模型提取画面内容..."; }, 1000);
+        setTimeout(() => { loadingText.textContent = "正在分析Ta的性格底色..."; }, 2500);
+        setTimeout(() => { loadingText.textContent = "结合心理学模型生成专属策略..."; }, 4000);
+        
+        // 模拟请求完成，跳转结果页
+        setTimeout(() => {
+            switchPage('page-result');
+            // 注意：真实场景下这里会替换结果页的 DOM 内容为大模型返回的数据
+        }, 5500);
+    }
+
+    function resetApp() {
+        uploadedFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
+        uploadedFiles = [];
+        renderUploadGrid();
+    }
+</script>
+
+</body>
+</html>
